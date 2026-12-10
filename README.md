@@ -1,0 +1,236 @@
+# Campus Fan Fest
+
+**Your campus. Your team. Your game day.**
+
+Campus Fan Fest is a distributed event reservation system built with Python, FastAPI, Redis, and PostgreSQL. It allows attendees to view campus events, request reservations, and check reservation status.
+
+## 1. Technologies Used
+
+| Technology | Purpose |
+|---|---|
+| Python 3.13.1 | Main programming language |
+| FastAPI | Backend API |
+| Uvicorn | Runs the FastAPI application |
+| PostgreSQL 17 | Stores persistent application data |
+| Redis 7 | Handles reservation messages using Redis Streams |
+| Docker Desktop | Runs PostgreSQL and Redis containers |
+| HTML, CSS, JavaScript | Provides the web interface |
+
+## 2. System Components
+
+- **Web Client:** Allows attendees to view events, request reservations, and check their status.
+- **FastAPI:** Receives requests, validates input, and communicates with PostgreSQL and Redis.
+- **Redis:** Queues reservation requests for processing.
+- **Reservation Processor:** Independently processes queued reservation requests.
+- **PostgreSQL:** Stores attendees, events, reservations, and reservation request records.
+
+## 3. Prerequisites
+
+Install the following before running the application:
+
+- Python 3.13 or later
+- Docker Desktop
+- Git
+- Visual Studio Code (recommended)
+
+Docker Desktop must be running before starting the database and Redis containers.
+
+## 4. Environment Configuration
+
+The application uses environment variables to configure database access.
+
+Create a `.env` file in the project root directory.
+
+Add the following configuration, replacing the placeholder with your own PostgreSQL password:
+
+```env
+POSTGRES_PASSWORD=your_password_here
+```
+
+Do not commit the `.env` file to the Git repository. It contains sensitive configuration information.
+
+## 5. Start PostgreSQL and Redis
+
+Make sure Docker Desktop is running.
+
+Open PowerShell in the project directory and execute:
+
+```powershell
+docker compose up -d
+```
+
+This starts the PostgreSQL and Redis containers in the background.
+
+The configured services are:
+
+| Service | Container | Host Port |
+|---|---|---:|
+| PostgreSQL | campus_postgres | 5434 |
+| Redis | campus_redis | 6380 |
+
+Check container status:
+
+```powershell
+docker compose ps
+```
+
+Both services should eventually report as healthy.
+
+To view container logs:
+
+```powershell
+docker compose logs
+```
+
+## 6. Install Python Dependencies
+
+Create and activate a Python virtual environment:
+
+```powershell
+python -m venv venv
+```
+
+```powershell
+.\venv\Scripts\Activate.ps1
+```
+
+Install the project dependencies:
+
+```powershell
+pip install -r requirements.txt
+```
+
+If PowerShell blocks virtual environment activation, use:
+
+```powershell
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+```
+
+Then activate the environment again.
+
+## 7. Run the Application
+
+The application requires three running components: PostgreSQL and Redis through Docker, the FastAPI application, and the reservation processor.
+
+### 7.1 Start the FastAPI Application
+
+Open a PowerShell terminal in the project directory.
+
+Activate the virtual environment if it is not already active:
+
+```powershell
+.\venv\Scripts\Activate.ps1
+```
+
+Start the API:
+
+```powershell
+python -m uvicorn app.api.main:app --reload --port 8000
+```
+
+The API will be available at:
+
+- Web Interface: http://127.0.0.1:8000/
+- API Documentation: http://127.0.0.1:8000/docs
+- Health Check: http://127.0.0.1:8000/health
+
+### 7.2 Start the Reservation Processor
+
+Open a second PowerShell terminal in the project directory.
+
+Activate the virtual environment:
+
+```powershell
+.\venv\Scripts\Activate.ps1
+```
+
+Start the reservation processor:
+
+```powershell
+python -m app.processor.worker
+```
+
+The processor listens for reservation messages from the Redis stream and processes them using PostgreSQL.
+
+Keep both the API and processor running while testing reservations.
+
+### 7.3 Test the Application
+
+1. Open http://127.0.0.1:8000/ in a browser.
+2. View the available campus events.
+3. Enter an attendee ID and event ID.
+4. Submit a reservation.
+5. Check the reservation status using the reservation key.
+6. Verify the result in PostgreSQL.
+
+The API documentation at http://127.0.0.1:8000/docs can also be used to test the API endpoints.
+
+## 8. Stop the Application
+
+To stop the application safely:
+
+1. In the API terminal, press `CTRL + C`.
+2. In the processor terminal, press `CTRL + C`.
+3. In PowerShell, stop the Docker services:
+
+```powershell
+docker compose stop
+```
+
+This stops PostgreSQL and Redis without deleting their persistent data.
+
+To start the containers again:
+
+```powershell
+docker compose start
+```
+
+To completely remove the containers and associated network while preserving named volumes:
+
+```powershell
+docker compose down
+```
+
+**Important:** Do not use `docker compose down -v` unless you intentionally want to delete the PostgreSQL and Redis persistent volumes.
+
+## 9. Persistent Storage
+
+The application uses Docker named volumes to preserve data:
+
+- `postgres_data`: Stores PostgreSQL database files.
+- `redis_data`: Stores Redis data, including its append-only persistence file.
+
+PostgreSQL stores the authoritative attendee, event, reservation, and request records. Redis stores reservation messages and uses append-only persistence to help preserve its data across restarts.
+
+Stopping containers does not automatically delete these volumes.
+
+## 10. Project Structure
+
+```text
+Campus-Fan-Fest/
+│
+├── app/
+│   ├── api/
+│   ├── database/
+│   ├── messaging/
+│   └── processor/
+│
+├── docs/
+│   └── architecture.md
+│
+├── tests/
+│
+├── test_availability.py
+├── test_concurrency.py
+├── test_db.py
+├── test_reservation.py
+├── test_rollback.py
+│
+├── requirements.txt
+├── docker-compose.yml
+├── .env
+├── .gitignore
+└── README.md
+```
+
+The `app` directory contains the application source code. The `docs` directory contains project documentation. The `tests` directory and root-level test scripts contain testing resources.

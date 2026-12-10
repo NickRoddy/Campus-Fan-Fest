@@ -1,0 +1,231 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campus Fan Fest</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+    <header>
+        <h1>Campus Fan Fest</h1>
+        <p>Your campus. Your team. Your game day.</p>
+    </header>
+
+    <main>
+        <section>
+            <h2>Upcoming Events</h2>
+            <div id="events-container">
+                <p>Loading events...</p>
+            </div>
+        </section>
+
+        <section>
+            <h2>Reserve Your Seat</h2>
+
+            <form id="reservation-form">
+
+    <div class="form-group">
+        <label for="attendee-id">Attendee ID</label>
+        <input type="number" id="attendee-id" min="1" required>
+    </div>
+
+    <div class="form-group">
+        <label for="event-id">Event ID</label>
+        <input type="number" id="event-id" min="1" required>
+    </div>
+
+    <button type="submit">Reserve Seat</button>
+
+</form>
+
+            <div id="reservation-result"></div>
+        </section>
+
+        <section>
+            <h2>Check Reservation Status</h2>
+
+            <label for="idempotency-key">Reservation Key</label>
+            <input type="text" id="idempotency-key"
+                   placeholder="Enter your reservation key">
+
+            <button id="check-status">Check Status</button>
+
+            <div id="status-result"></div>
+        </section>
+    </main>
+
+    <footer>
+        <p>Campus Fan Fest - Event Reservation System</p>
+    </footer>
+
+    
+<script>
+
+function displayStatus(element, status, message) {
+    const validStatuses = ["confirmed", "rejected", "pending", "unavailable"];
+    const cssStatus = validStatuses.includes(status) ? status : "error";
+
+    element.className = `status-message status-${cssStatus}`;
+    element.textContent = message;
+}
+
+    async function loadEvents() {
+        const container = document.getElementById("events-container");
+
+        try {
+            const response = await fetch("/events");
+
+            if (!response.ok) {
+                throw new Error("Unable to load events.");
+            }
+
+            const events = await response.json();
+
+            container.innerHTML = "";
+
+            events.forEach(event => {
+                const card = document.createElement("div");
+                card.className = "event-card";
+
+                card.innerHTML = `
+                    <h3>${event.event_name}</h3>
+                    <p><strong>Event ID:</strong> ${event.event_id}</p>
+                    <p><strong>Campus:</strong> ${event.campus}</p>
+                    <p><strong>Capacity:</strong> ${event.capacity}</p>
+                    <p><strong>Confirmed:</strong> ${event.confirmed_reservations}</p>
+                    <p><strong>Available Seats:</strong> ${event.available_seats}</p>
+                `;
+
+                container.appendChild(card);
+            });
+
+        } catch (error) {
+            container.textContent = error.message;
+        }
+    }
+
+
+async function monitorReservation(key) {
+    const result = document.getElementById("reservation-result");
+
+    for (let attempt = 0; attempt < 15; attempt++) {
+        await new Promise(resolve => setTimeout(resolve, 2000));
+
+        try {
+            const response = await fetch(
+                `/reservations/${encodeURIComponent(key)}`
+            );
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.detail || "Unable to check reservation.");
+            }
+
+            displayStatus(
+    result,
+    data.status,
+    `Reservation status: ${data.status}. Reservation ID: ${data.reservation_id ?? "Not assigned yet"}. Reservation Key: ${key}`
+);
+
+            if (data.status !== "pending") {
+                await loadEvents();
+                return;
+            }
+
+        } catch (error) {
+            result.textContent = error.message;
+            return;
+        }
+    }
+
+    result.textContent =
+        `Your reservation is still pending. Use Check Status to try again. Reservation Key: ${key}`;
+}
+
+
+    // Submit a reservation request
+    document.getElementById("reservation-form").addEventListener("submit", async function(event) {
+        event.preventDefault();
+
+        const attendeeId = Number(document.getElementById("attendee-id").value);
+        const eventId = Number(document.getElementById("event-id").value);
+        const result = document.getElementById("reservation-result");
+
+        const idempotencyKey = crypto.randomUUID();
+
+        result.textContent = "Submitting reservation...";
+
+        try {
+            const response = await fetch("/reservations", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    attendee_id: attendeeId,
+                    event_id: eventId,
+                    idempotency_key: idempotencyKey
+                })
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.detail || "Reservation request failed.");
+            }
+
+            document.getElementById("idempotency-key").value = idempotencyKey;
+
+            displayStatus(
+    result,
+    data.status,
+    `Request submitted. Status: ${data.status}. Checking for updates... Reservation Key: ${idempotencyKey}`
+);
+
+monitorReservation(idempotencyKey);
+
+        } catch (error) {
+            result.textContent = error.message;
+        }
+    });
+
+    // Check reservation status
+    document.getElementById("check-status").addEventListener("click", async function() {
+        const key = document.getElementById("idempotency-key").value.trim();
+        const result = document.getElementById("status-result");
+
+        if (!key) {
+            result.textContent = "Please enter a reservation key.";
+            return;
+        }
+
+        result.textContent = "Checking status...";
+
+        try {
+            const response = await fetch(`/reservations/${encodeURIComponent(key)}`);
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.detail || "Unable to check reservation.");
+            }
+
+            result.textContent =
+                `Status: ${data.status}. Reservation ID: ${data.reservation_id ?? "Not assigned yet"}`;
+
+            loadEvents();
+
+        } catch (error) {
+            result.textContent = error.message;
+        }
+    });
+
+    loadEvents();
+</script>
+
+
+</body>
+</html>
