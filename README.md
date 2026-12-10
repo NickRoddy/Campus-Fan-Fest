@@ -234,3 +234,28 @@ Campus-Fan-Fest/
 ```
 
 The `app` directory contains the application source code. The `docs` directory contains project documentation. The `tests` directory and root-level test scripts contain testing resources.
+
+## Milestone 2 — Testing
+
+Milestone 2 focused on testing the reliability and correctness of the Campus Fan Fest reservation system.
+
+### Testing Completed
+
+- **Concurrency control:** Tested 20 overlapping reservation requests against an event with 5 available seats. Exactly 5 reservations were confirmed, preventing overbooking.
+- **Duplicate prevention:** Tested idempotency keys and database constraints to prevent duplicate reservations.
+- **Transaction integrity:** Tested transaction rollback and commit behavior.
+- **Invalid requests:** Tested invalid attendee IDs, event IDs, and malformed requests.
+- **Query processing:** Tested filtering, joins, aggregate queries, and database views.
+- **Data fragmentation:** Created and verified North Campus, South Campus, and Test Campus views.
+- **Index testing:** Compared query execution plans before and after adding an index.
+- **Processor recovery:** Tested recovery of queued Redis Stream messages after processor downtime.
+
+### Documentation
+
+Additional Milestone 2 reports and SQL scripts are available in the `docs/` directory:
+
+- `milestone2_test_report.md`
+- `milestone2_recovery_report.md`
+- `milestone2_queries.sql`
+- `milestone2_index_report.md`
+- `milestone2_query_report.md`

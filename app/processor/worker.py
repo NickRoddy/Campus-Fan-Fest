@@ -73,13 +73,25 @@ def start_worker():
 
     while True:
         try:
+            # First, check for previously delivered but
+            # unacknowledged messages assigned to this consumer.
             messages = redis_client.xreadgroup(
                 groupname=CONSUMER_GROUP,
                 consumername=CONSUMER_NAME,
-                streams={RESERVATION_STREAM: ">"},
+                streams={RESERVATION_STREAM: "0"},
                 count=1,
-                block=5000
+                block=1000
             )
+
+            # If there are no pending messages, get new messages.
+            if not messages:
+                messages = redis_client.xreadgroup(
+                    groupname=CONSUMER_GROUP,
+                    consumername=CONSUMER_NAME,
+                    streams={RESERVATION_STREAM: ">"},
+                    count=1,
+                    block=5000
+                )
 
             for stream_name, stream_messages in messages:
                 for message_id, message_data in stream_messages:

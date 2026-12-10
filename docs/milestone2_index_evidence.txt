@@ -1,0 +1,31 @@
+PS C:\Users\nicho\Downloads\Campus-Fan-Fest> Get-Content .\docs\milestone2_index.sql | docker exec -i campus_postgres psql -U campus_admin -d campus_fanfest
+ total_attendees | total_reservations 
+-----------------+--------------------
+           10020 |              10013
+(1 row)
+
+ANALYZE
+                                                                  QUERY PLAN                                                                  
+----------------------------------------------------------------------------------------------------------------------------------------------
+ Index Scan using idx_reservations_event_status on reservations  (cost=0.29..10.10 rows=2 width=45) (actual time=0.013..0.015 rows=2 loops=1)
+   Index Cond: (event_id = 2)
+ Planning Time: 0.252 ms
+ Execution Time: 0.047 ms
+(4 rows)
+
+CREATE INDEX
+ANALYZE
+                                                               QUERY PLAN                                                                
+-----------------------------------------------------------------------------------------------------------------------------------------
+ Index Scan using idx_reservations_event_id on reservations  (cost=0.29..8.37 rows=2 width=45) (actual time=0.026..0.028 rows=2 loops=1)
+   Index Cond: (event_id = 2)
+ Planning Time: 0.551 ms
+ Execution Time: 0.054 ms
+(4 rows)
+
+         indexname         |                                       indexdef                                       
+---------------------------+--------------------------------------------------------------------------------------
+ idx_reservations_event_id | CREATE INDEX idx_reservations_event_id ON public.reservations USING btree (event_id)
+(1 row)
+
+PS C:\Users\nicho\Downloads\Campus-Fan-Fest> 
