@@ -1,0 +1,16 @@
+change e96c9e38-ce69-4e87-b31a-61fc566fd776  event 2 (Miami Heat Fan Watch Party)  v1  [LATEST]
+  South Campus - Original Room  ->  South Campus - Room 204
+  recipients=10  pending=0  delivered=10  failed=0
+  not yet published to Redis=0  successful delivery records=10  duplicate tasks suppressed=12
+  attendee  status     in_redis  attempts  dup_suppressed  last_error
+  1         delivered  True      1         1               
+  2         delivered  True      1         1               
+  3         delivered  True      1         3               
+  4         delivered  True      1         1               
+  5         delivered  True      1         1               
+  6         delivered  True      1         1               
+  7         delivered  True      1         1               
+  8         delivered  True      1         1               
+  9         delivered  True      1         1               
+  10        delivered  True      1         1               
+redis stream 'venue_notifications': length=22 unacknowledged=0 lag=0

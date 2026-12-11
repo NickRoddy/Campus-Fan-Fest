@@ -76,6 +76,16 @@
 
             <div id="cancellation-result"></div>
         </section>
+
+        <section>
+            <h2>My Venue Notifications</h2>
+
+            <label for="notify-attendee-id">Attendee ID</label>
+            <input type="number" id="notify-attendee-id" min="1">
+            <button type="button" id="load-notifications">Show Notifications</button>
+
+            <div id="notifications-result"></div>
+        </section>
     </main>
 
     <footer>
@@ -83,6 +93,22 @@
     </footer>
 
     <script>
+        document.getElementById("load-notifications").addEventListener("click", async () => {
+            const box = document.getElementById("notifications-result");
+            const id = document.getElementById("notify-attendee-id").value;
+            box.textContent = "";
+            if (!id) { box.textContent = "Enter an attendee ID."; return; }
+            const response = await fetch(`/attendees/${encodeURIComponent(id)}/notifications`);
+            const items = await response.json();
+            if (!items.length) { box.textContent = "No venue notifications."; return; }
+            items.forEach(item => {
+                const p = document.createElement("p");
+                p.textContent = (item.is_latest ? "LATEST: " : "OLDER (superseded): ")
+                    + `v${item.venue_version} - ${item.message}`;
+                box.appendChild(p);
+            });
+        });
+
         function displayStatus(element, status, message) {
             const validStatuses = [
                 "confirmed",
@@ -123,6 +149,8 @@
                         <h3>${event.event_name}</h3>
                         <p><strong>Event ID:</strong> ${event.event_id}</p>
                         <p><strong>Campus:</strong> ${event.campus}</p>
+                        <p><strong>Current Venue:</strong> ${event.venue}
+                           ${event.venue_version > 0 ? `(change v${event.venue_version})` : ""}</p>
                         <p><strong>Capacity:</strong> ${event.capacity}</p>
                         <p><strong>Confirmed:</strong> ${event.confirmed_reservations}</p>
                         <p><strong>Available Seats:</strong> ${event.available_seats}</p>

@@ -1,0 +1,16 @@
+change 77ff919c-547a-4821-aaf7-644cfe01b2ac  event 2 (Miami Heat Fan Watch Party)  v1  [LATEST]
+  South Campus - Original Room  ->  South Campus - Room 204
+  recipients=10  pending=10  delivered=0  failed=0
+  not yet published to Redis=10  successful delivery records=0  duplicate tasks suppressed=0
+  attendee  status     in_redis  attempts  dup_suppressed  last_error
+  1         pending    False     0         0               
+  2         pending    False     0         0               
+  3         pending    False     0         0               
+  4         pending    False     0         0               
+  5         pending    False     0         0               
+  6         pending    False     0         0               
+  7         pending    False     0         0               
+  8         pending    False     0         0               
+  9         pending    False     0         0               
+  10        pending    False     0         0               
+redis: unavailable or no stream (ConnectionError)

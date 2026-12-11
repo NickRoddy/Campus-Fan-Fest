@@ -229,6 +229,34 @@ The completed tests demonstrate that Campus Fan Fest supports asynchronous reser
 The experiments also identify limitations that would need to be addressed before deploying the system as a production high-availability service.
 
 
+---
 
+## 11. Add-on 2 — Venue Change Notification Experiments (N01–N06)
 
+Design, data model, message contract and limitations: `docs/venue_change_notifications.md`.
+Full step-by-step records (prediction, procedure, starting state, recipient tables, delivery records, status output): `docs/venue_change_experiment_results.md`.
+Re-run with `python test_venue_notifications.py --yes` (21 of 21 checks passed in the recorded run).
 
+All experiments use the **Miami Heat Fan Watch Party** (event 2) and fictional attendees. Starting state each time: venue `South Campus - Original Room` (version 0), attendees 1–10 `confirmed`, attendees 11–14 `cancelled`/`rejected`/`pending`/`unavailable`, no venue changes. Venue changes were submitted through `POST /events/2/venue`; notifications were processed by the separate worker through Redis.
+
+| Test | Prediction | Actual result | Change identifier(s) | Recipients / deliveries | Result |
+|---|---|---|---|---|---|
+| N01 | Venue becomes Room 204 (v1) at once; attendees 1–10 each get one delivery; 11–14 get none | API returned 202 in about 20 ms; `GET /events` showed Room 204 v1; 10 delivery rows for 10 attendees; 0 for 11–14 | `6cc9a8ff-0cae-45a5-9f58-c0b7c79a878b` | 10 / 10 | PASS |
+| N02 | Worker stopped: change recorded, 10 pending, 0 delivered; after restart 10 delivered | Status command showed pending=10, delivered=0 while stopped; after starting the worker, 10 deliveries | `b26a1174-5e70-41b5-aca9-bdc0959173a2` | 10 / 10 | PASS |
+| N03 | 12 duplicate tasks (attendees 1–10 plus 2 extra for attendee 3) create no extra delivery rows | Still 10 rows; attendee 3 had 1 row after 3 copies of its task; 12 duplicates counted as suppressed | `bb34a534-a460-49d1-ae92-246a63b64cc3` | 10 / 10 | PASS |
+| N04 | Second change gets its own id/version 2 and its own notifications; v1 shown as older | v2 `cb4b921e-ad01-4cc0-b55b-f23c7e1989fc`; v1 `7664baec-53a9-4dc1-9f7d-10a323bb9bb5`; 10 rows each (20 total); attendee 10 (cancelled between changes) only got v1, attendee 15 (confirmed between changes) only v2; v1 `is_latest=false`, v2 `is_latest=true` | see left | 10 + 10 / 10 + 10 | PASS |
+| N05 | Crash after delivery commit, before XACK: 1 delivery, 9 pending; after restart 10 deliveries, no extra row | After crash: delivered=1, pending=9, 1 unacknowledged task; after restart attendee 1's task was seen again and suppressed (1), the others delivered; 10 rows, 0 unacknowledged | `2636352a-f2bf-4f46-b9ec-03ce0c9b8fc8` | 10 / 10 | PASS |
+| N06 (supplemental) | Redis down: change still recorded, 10 recipients not yet in Redis; recovery republishes and delivers | API returned 202 `recorded_but_not_queued`; status showed 10 not yet in Redis; after Redis + worker restart the startup recovery delivered 10 | `0440addb-c4f2-4739-b39f-73cb1c28cb30` | 10 / 10 | PASS |
+
+### Evidence index
+
+| Evidence | Location |
+|---|---|
+| Experiment records, recipient tables, delivery records | `docs/venue_change_experiment_results.md` |
+| Worker logs (DELIVERED / DUPLICATE / crash / recovery lines) | `docs/evidence/venue_change/N0x_notifier.log` |
+| Status command output | `docs/evidence/venue_change/N01_status_command.txt`, `N02_status_before_restart.txt`, `N02_status_after_restart.txt`, `N03_status_command.txt`, `N04_status_command.txt`, `N05_status_after_crash.txt`, `N05_status_after_restart.txt`, `N06_status_redis_down.txt`, `N06_status_after_recovery.txt` |
+| Experiment script | `test_venue_notifications.py` |
+
+### What these tests show and do not show
+
+They show that an accepted venue change and its recipient set are durable, that unpublished or unacknowledged work is recovered, and that PostgreSQL never holds more than one successful delivery record per attendee per change. They do **not** show delivery through a real email or text provider, exactly-once delivery to a person, or behavior when reservations change while recipients are being selected. Reservations were inserted directly into PostgreSQL for a known starting state rather than through the reservation API. See `docs/venue_change_notifications.md` section 4 for the full list of limitations.

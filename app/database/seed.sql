@@ -38,3 +38,8 @@ VALUES
     ('Hayden Lewis', 'hayden.lewis@example.com'),
     ('Payton Walker', 'payton.walker@example.com')
 ON CONFLICT (email) DO NOTHING;
+
+-- Events inserted after the venue migration still need a starting venue.
+UPDATE events
+SET venue = campus || ' - Original Room'
+WHERE venue IS NULL;

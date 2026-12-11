@@ -56,3 +56,17 @@ The project prioritizes data integrity, asynchronous processing, concurrency con
 
 The implementation does not claim to provide automatic Redis failover, distributed PostgreSQL transactions, or physically distributed database fragmentation. These limitations are documented in the architecture and Milestone 3 reports.
 
+
+## Add-on 2 Decisions — Venue Changes and Notifications
+
+| Decision | Reason | Trade-off / limitation |
+|---|---|---|
+| Store the frozen recipient set in PostgreSQL (`venue_change_recipients`) when the change is accepted | The system can always explain who should have been notified, even if Redis loses the tasks | Recipients are fixed at acceptance; later cancellations are not retracted |
+| Commit the change and recipients first, publish to Redis afterward | The organizer does not wait for deliveries and a Redis outage cannot lose the change | Not atomic across PostgreSQL and Redis; closed by a recovery sweep (`enqueued_at IS NULL`) |
+| Use a Redis Stream with a consumer group (same pattern as the reservation processor) | Unacknowledged tasks survive worker crashes and can be replayed | At-least-once delivery, so duplicates must be handled |
+| `UNIQUE (change_id, attendee_id)` + `INSERT ... ON CONFLICT DO NOTHING` for deliveries | The database enforces one successful delivery per attendee per change regardless of retries or worker count | Counts duplicates only; does not make a real external send idempotent |
+| XACK only after the PostgreSQL commit | A crash between delivery and ack causes a harmless retry instead of lost work | The retry always happens once after such a crash |
+| Per-event `version` plus `events.venue_version` | Distinguishes an older notification from the latest and makes a second change a separate key | Version is per event, not global |
+| Notification worker as a separate process (`python -m app.notifier.worker`) | Independent failure and restart from the API and reservation processor | Needs its own supervision; not yet a separate Docker service |
+| Simulated delivery = a database row | Meets the assignment without a paid provider or real contact data | Cannot demonstrate exactly-once delivery to a real person |
+| Test hooks (`NOTIFIER_CRASH_AFTER_DELIVERY`, `NOTIFIER_FAIL_ATTENDEES`, `NOTIFIER_TASK_DELAY`) in the worker, off by default | Makes N05 and failure handling reproducible | Test-only code paths exist in the worker |

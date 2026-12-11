@@ -1,0 +1,13 @@
+23:30:10 [notifier_1] consumer group created
+23:30:10 [notifier_1] startup recovery: republished 0 task(s) that were recorded in PostgreSQL but never published to Redis
+23:30:10 [notifier_1] notification worker ready
+23:30:10 [notifier_1] DELIVERED change=70a6e271-106a-48a2-8664-26cc701652a0 v1 attendee=1 (stream id 1796963405698-0)
+23:30:10 [notifier_1] DELIVERED change=70a6e271-106a-48a2-8664-26cc701652a0 v1 attendee=2 (stream id 1796963405701-0)
+23:30:10 [notifier_1] DELIVERED change=70a6e271-106a-48a2-8664-26cc701652a0 v1 attendee=3 (stream id 1796963405703-0)
+23:30:10 [notifier_1] DELIVERED change=70a6e271-106a-48a2-8664-26cc701652a0 v1 attendee=4 (stream id 1796963405704-0)
+23:30:10 [notifier_1] DELIVERED change=70a6e271-106a-48a2-8664-26cc701652a0 v1 attendee=5 (stream id 1796963405705-0)
+23:30:10 [notifier_1] DELIVERED change=70a6e271-106a-48a2-8664-26cc701652a0 v1 attendee=6 (stream id 1796963405707-0)
+23:30:10 [notifier_1] DELIVERED change=70a6e271-106a-48a2-8664-26cc701652a0 v1 attendee=7 (stream id 1796963405707-1)
+23:30:10 [notifier_1] DELIVERED change=70a6e271-106a-48a2-8664-26cc701652a0 v1 attendee=8 (stream id 1796963405709-0)
+23:30:10 [notifier_1] DELIVERED change=70a6e271-106a-48a2-8664-26cc701652a0 v1 attendee=9 (stream id 1796963405710-0)
+23:30:11 [notifier_1] DELIVERED change=70a6e271-106a-48a2-8664-26cc701652a0 v1 attendee=10 (stream id 1796963405711-0)

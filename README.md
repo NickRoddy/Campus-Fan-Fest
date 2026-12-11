@@ -213,6 +213,7 @@ Campus-Fan-Fest/
 │   ├── api/
 │   ├── database/
 │   ├── messaging/
+│   ├── notifier/
 │   └── processor/
 │
 ├── docs/
@@ -330,3 +331,54 @@ Campus Fan Fest supports cancellation of confirmed reservations through the web 
 Tests T10–T14 exercised successful cancellation, repeated cancellation, unknown reservations, rejected reservations, and database outage recovery.
 
 Detailed results and database evidence are available in `docs/cancellation_test_report.md`.
+
+## Milestone 5 — Venue Changes and Background Notifications (Add-on 2)
+
+The organizer can change an event's venue. Every attendee with a confirmed reservation is notified by a **separate notification process** that reads work from a Redis Stream and records **simulated** deliveries in PostgreSQL (no real email or text is sent).
+
+### Upgrade an existing database
+
+```powershell
+Get-Content app\database\add_venue_changes.sql -Raw | docker exec -i campus_postgres psql -U campus_admin -d campus_fanfest
+Get-Content app\database\seed.sql -Raw | docker exec -i campus_postgres psql -U campus_admin -d campus_fanfest
+```
+
+(A fresh database created with `python -m app.database.init_db` already includes these tables.)
+
+### Run the three processes (three terminals, venv active)
+
+```powershell
+python -m uvicorn app.api.main:app --reload --port 8000
+python -m app.processor.worker
+python -m app.notifier.worker
+```
+
+### Change a venue
+
+```powershell
+Invoke-RestMethod -Method Post -Uri http://localhost:8000/events/2/venue `
+  -ContentType "application/json" -Body '{"new_venue": "South Campus - Room 204"}'
+```
+
+The response contains the `change_id`, `version`, previous and new venue, and recipient count.
+
+### Inspect notification work
+
+```powershell
+python -m app.notifier.status                    # all changes
+python -m app.notifier.status --change <change_id>   # per-recipient detail
+```
+
+or `GET /venue-changes/{change_id}` and `GET /attendees/{id}/notifications`. The web page shows each event's current venue and an attendee's notifications (older changes are labeled OLDER).
+
+### Run the experiments (N01–N06)
+
+Stop your own notification worker first (the script starts and stops its own), keep the API, PostgreSQL and Redis (Docker) running, then:
+
+```powershell
+python test_venue_notifications.py --yes
+```
+
+Results are written to `docs/venue_change_experiment_results.md` and `docs/evidence/venue_change/`. N06 stops and restarts the `campus_redis` container. The script **resets** the Miami Heat event's reservations (and anything referencing them) and the venue-change tables, so run it on a demonstration database; it refuses to run without `--yes`.
+
+Documentation: `docs/venue_change_notifications.md` (architecture, data model, message contract, design explanation, limitations).

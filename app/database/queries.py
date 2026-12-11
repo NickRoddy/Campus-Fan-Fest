@@ -13,7 +13,9 @@ def get_event_availability():
             ) AS confirmed_reservations,
             e.capacity - COUNT(r.reservation_id) FILTER (
                 WHERE r.status = 'confirmed'
-            ) AS available_seats
+            ) AS available_seats,
+            COALESCE(e.venue, e.campus || ' - Original Room'),
+            e.venue_version
         FROM events e
         LEFT JOIN reservations r
             ON e.event_id = r.event_id

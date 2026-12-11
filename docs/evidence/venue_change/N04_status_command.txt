@@ -1,0 +1,33 @@
+change 7b285e9b-5e84-44bc-a379-62a4842122fc  event 2 (Miami Heat Fan Watch Party)  v1  [OLDER (superseded)]
+  South Campus - Original Room  ->  South Campus - Room 204
+  recipients=10  pending=0  delivered=10  failed=0
+  not yet published to Redis=0  successful delivery records=10  duplicate tasks suppressed=0
+  attendee  status     in_redis  attempts  dup_suppressed  last_error
+  1         delivered  True      1         0               
+  2         delivered  True      1         0               
+  3         delivered  True      1         0               
+  4         delivered  True      1         0               
+  5         delivered  True      1         0               
+  6         delivered  True      1         0               
+  7         delivered  True      1         0               
+  8         delivered  True      1         0               
+  9         delivered  True      1         0               
+  10        delivered  True      1         0               
+redis stream 'venue_notifications': length=20 unacknowledged=0 lag=0
+
+change d893be0f-48cb-4aae-b3af-ef8a5331bcbb  event 2 (Miami Heat Fan Watch Party)  v2  [LATEST]
+  South Campus - Room 204  ->  South Campus - Room 310
+  recipients=10  pending=0  delivered=10  failed=0
+  not yet published to Redis=0  successful delivery records=10  duplicate tasks suppressed=0
+  attendee  status     in_redis  attempts  dup_suppressed  last_error
+  1         delivered  True      1         0               
+  2         delivered  True      1         0               
+  3         delivered  True      1         0               
+  4         delivered  True      1         0               
+  5         delivered  True      1         0               
+  6         delivered  True      1         0               
+  7         delivered  True      1         0               
+  8         delivered  True      1         0               
+  9         delivered  True      1         0               
+  15        delivered  True      1         0               
+redis stream 'venue_notifications': length=20 unacknowledged=0 lag=0

@@ -559,3 +559,13 @@ The cancellation test report is located at:
 `docs/cancellation_test_report.md`
 
 Tests T10–T14 cover successful cancellation, duplicate cancellation, unknown reservations, non-confirmed reservations, and database outage recovery.
+
+## 9. Add-on 2 — Venue Changes and Background Notifications
+
+A third process, the **notification worker** (`python -m app.notifier.worker`), was added. It runs independently of the API and the reservation processor.
+
+Workflow: the organizer calls `POST /events/{id}/venue`; the API commits the venue change, a version number and the frozen list of confirmed recipients in one PostgreSQL transaction, publishes one task per recipient to the Redis Stream `venue_notifications`, and returns `202`. The notification worker reads the tasks through consumer group `venue_notifiers`, writes a simulated delivery to `notification_deliveries` (unique per change and attendee), and acknowledges the task only after the commit. Unpublished work is republished by a recovery sweep.
+
+New tables: `venue_changes`, `venue_change_recipients`, `notification_deliveries`; new `events` columns `venue` and `venue_version`.
+
+Full architecture diagram, data model, message contract, design explanation and limitations: `docs/venue_change_notifications.md`. Experiments N01–N06: `docs/venue_change_experiment_results.md`.

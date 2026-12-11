@@ -1,0 +1,23 @@
+23:30:25 [notifier_1] consumer group created
+23:30:25 [notifier_1] startup recovery: republished 0 task(s) that were recorded in PostgreSQL but never published to Redis
+23:30:25 [notifier_1] notification worker ready
+23:30:28 [notifier_1] DELIVERED change=7b285e9b-5e84-44bc-a379-62a4842122fc v1 attendee=1 (stream id 1796963428780-0)
+23:30:28 [notifier_1] DELIVERED change=7b285e9b-5e84-44bc-a379-62a4842122fc v1 attendee=2 (stream id 1796963428785-0)
+23:30:28 [notifier_1] DELIVERED change=7b285e9b-5e84-44bc-a379-62a4842122fc v1 attendee=3 (stream id 1796963428786-0)
+23:30:28 [notifier_1] DELIVERED change=7b285e9b-5e84-44bc-a379-62a4842122fc v1 attendee=4 (stream id 1796963428789-0)
+23:30:28 [notifier_1] DELIVERED change=7b285e9b-5e84-44bc-a379-62a4842122fc v1 attendee=5 (stream id 1796963428790-0)
+23:30:29 [notifier_1] DELIVERED change=7b285e9b-5e84-44bc-a379-62a4842122fc v1 attendee=6 (stream id 1796963428793-0)
+23:30:29 [notifier_1] DELIVERED change=7b285e9b-5e84-44bc-a379-62a4842122fc v1 attendee=7 (stream id 1796963428795-0)
+23:30:29 [notifier_1] DELIVERED change=7b285e9b-5e84-44bc-a379-62a4842122fc v1 attendee=8 (stream id 1796963428796-0)
+23:30:29 [notifier_1] DELIVERED change=7b285e9b-5e84-44bc-a379-62a4842122fc v1 attendee=9 (stream id 1796963428798-0)
+23:30:29 [notifier_1] DELIVERED change=7b285e9b-5e84-44bc-a379-62a4842122fc v1 attendee=10 (stream id 1796963428799-0)
+23:30:31 [notifier_1] DELIVERED change=d893be0f-48cb-4aae-b3af-ef8a5331bcbb v2 attendee=1 (stream id 1796963431670-0)
+23:30:31 [notifier_1] DELIVERED change=d893be0f-48cb-4aae-b3af-ef8a5331bcbb v2 attendee=2 (stream id 1796963431673-0)
+23:30:31 [notifier_1] DELIVERED change=d893be0f-48cb-4aae-b3af-ef8a5331bcbb v2 attendee=3 (stream id 1796963431675-0)
+23:30:31 [notifier_1] DELIVERED change=d893be0f-48cb-4aae-b3af-ef8a5331bcbb v2 attendee=4 (stream id 1796963431677-0)
+23:30:31 [notifier_1] DELIVERED change=d893be0f-48cb-4aae-b3af-ef8a5331bcbb v2 attendee=5 (stream id 1796963431679-0)
+23:30:31 [notifier_1] DELIVERED change=d893be0f-48cb-4aae-b3af-ef8a5331bcbb v2 attendee=6 (stream id 1796963431682-0)
+23:30:32 [notifier_1] DELIVERED change=d893be0f-48cb-4aae-b3af-ef8a5331bcbb v2 attendee=7 (stream id 1796963431684-0)
+23:30:32 [notifier_1] DELIVERED change=d893be0f-48cb-4aae-b3af-ef8a5331bcbb v2 attendee=8 (stream id 1796963431685-0)
+23:30:32 [notifier_1] DELIVERED change=d893be0f-48cb-4aae-b3af-ef8a5331bcbb v2 attendee=9 (stream id 1796963431686-0)
+23:30:32 [notifier_1] DELIVERED change=d893be0f-48cb-4aae-b3af-ef8a5331bcbb v2 attendee=15 (stream id 1796963431687-0)

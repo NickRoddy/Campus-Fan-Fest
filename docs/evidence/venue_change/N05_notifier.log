@@ -1,0 +1,17 @@
+23:30:45 [notifier_1] consumer group created
+23:30:45 [notifier_1] startup recovery: republished 0 task(s) that were recorded in PostgreSQL but never published to Redis
+23:30:45 [notifier_1] notification worker ready
+23:30:48 [notifier_1] DELIVERED change=8dcc1197-430e-427f-8efa-6c7772579c29 v1 attendee=1 (stream id 1796963448333-0)
+23:30:48 [notifier_1] SIMULATED CRASH after delivery record, before XACK
+23:30:53 [notifier_1] startup recovery: republished 0 task(s) that were recorded in PostgreSQL but never published to Redis
+23:30:53 [notifier_1] notification worker ready
+23:30:53 [notifier_1] DUPLICATE change=8dcc1197-430e-427f-8efa-6c7772579c29 v1 attendee=1 (stream id 1796963448333-0)
+23:30:53 [notifier_1] DELIVERED change=8dcc1197-430e-427f-8efa-6c7772579c29 v1 attendee=2 (stream id 1796963448337-0)
+23:30:53 [notifier_1] DELIVERED change=8dcc1197-430e-427f-8efa-6c7772579c29 v1 attendee=3 (stream id 1796963448339-0)
+23:30:53 [notifier_1] DELIVERED change=8dcc1197-430e-427f-8efa-6c7772579c29 v1 attendee=4 (stream id 1796963448340-0)
+23:30:53 [notifier_1] DELIVERED change=8dcc1197-430e-427f-8efa-6c7772579c29 v1 attendee=5 (stream id 1796963448342-0)
+23:30:53 [notifier_1] DELIVERED change=8dcc1197-430e-427f-8efa-6c7772579c29 v1 attendee=6 (stream id 1796963448346-0)
+23:30:53 [notifier_1] DELIVERED change=8dcc1197-430e-427f-8efa-6c7772579c29 v1 attendee=7 (stream id 1796963448348-0)
+23:30:53 [notifier_1] DELIVERED change=8dcc1197-430e-427f-8efa-6c7772579c29 v1 attendee=8 (stream id 1796963448350-0)
+23:30:53 [notifier_1] DELIVERED change=8dcc1197-430e-427f-8efa-6c7772579c29 v1 attendee=9 (stream id 1796963448352-0)
+23:30:53 [notifier_1] DELIVERED change=8dcc1197-430e-427f-8efa-6c7772579c29 v1 attendee=10 (stream id 1796963448353-0)

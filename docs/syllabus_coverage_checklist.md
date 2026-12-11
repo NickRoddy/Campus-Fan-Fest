@@ -61,6 +61,13 @@
 \- Mobile-specific application development was outside the implemented scope.
 
 
+## Add-on 2 — Venue Changes and Background Notifications
 
-
-
+| Course topic | Explanation | Implementation / experiment location | Evidence location |
+|---|---|---|---|
+| Asynchronous processing | The organizer's venue change returns once it is recorded and queued; a separate worker delivers notifications in the background. | `app/api/main.py`, `app/notifier/worker.py`, `app/messaging/venue_notifications.py` | N01, N02 in `docs/venue_change_experiment_results.md` |
+| Heterogeneous integration | PostgreSQL (durable state), Redis Streams (work transport) and a separate process cooperate through a defined message contract. | `docs/venue_change_notifications.md` sections 1 and 3 | `docs/venue_change_notifications.md`, `docs/architecture.md` section 9 |
+| Reliability and recovery | Recipients and pending work are persisted before publishing; unacknowledged and unpublished tasks are recovered after worker or Redis interruption. | `app/notifier/worker.py` (`recover`, pending-entry replay), `app/database/venue_changes.py` | N02, N05, N06; `docs/evidence/venue_change/` |
+| Duplicate handling / idempotency | `UNIQUE (change_id, attendee_id)` with `ON CONFLICT DO NOTHING` allows at most one successful delivery record per attendee per change; version-bearing keys keep a second change separate. | `app/database/add_venue_changes.sql`, `app/database/venue_changes.py` (`record_delivery`) | N03, N04, N05 |
+| Consistency across separate systems | Documents that PostgreSQL and Redis do not commit atomically, how the gap is closed (recovery sweep), and what remains. | `docs/venue_change_notifications.md` section 4 | N06 |
+| Transparency and client accuracy | Clients see the current venue and can tell older notifications from the latest without knowing about Redis or the worker. | `GET /events`, `GET /attendees/{id}/notifications`, `app/templates/index.html` | N04 |
