@@ -415,3 +415,93 @@ The event and attendee data supports testing of:
 - [ ] Milestone 1 ZIP package prepared.
 - [ ] 3–5 minute Milestone 1 recording completed.
 
+
+---
+
+## 8. Milestone 3 — Distributed Reliability and Recovery
+
+### 8.1 PostgreSQL and Redis Persistence
+
+PostgreSQL is the authoritative database for attendee, event, reservation, and reservation request records. It uses a Docker named volume named `postgres_data` to preserve database files across container restarts.
+
+Redis handles reservation messaging through the `reservations` stream. Redis persistence is enabled through append-only file (AOF) mode and the `redis_data` Docker volume.
+
+The application uses separate persistent storage for each service. Redis messages and PostgreSQL records serve different purposes and should not be treated as interchangeable.
+
+### 8.2 Redis Replication Experiment
+
+A temporary Redis 7 replica was configured on the Docker network alongside the primary Redis container.
+
+The experiment demonstrated:
+
+- Successful replication of a value written to the primary.
+- Stale replica data while the replica was disconnected.
+- Replication recovery after reconnecting the replica.
+- Retention of previously replicated data when the primary stopped.
+- No automatic promotion of the replica because failover was not configured.
+- Successful reconnection and verification of both test values after restarting the primary.
+
+The replica was temporary and was removed after testing. It was not part of the application's normal runtime configuration.
+
+The experiment used two containers on the same Docker host, so it did not demonstrate protection against host or physical disk failure.
+
+See `docs/milestone3_replication_report.md` for the full procedure and results.
+
+### 8.3 Reservation Processing and Message Acknowledgment
+
+The reservation processor uses the Redis consumer group `reservation_processors` and consumer name `processor_1`.
+
+The processor reads pending messages assigned to its consumer before reading new messages. After processing a message, it updates the reservation request in PostgreSQL and acknowledges the Redis message using `XACK`.
+
+PostgreSQL remains authoritative for reservation results. Redis acknowledgment indicates that the processor has completed its message-handling path; it does not independently confirm that a reservation exists.
+
+### 8.4 Incident Recovery Experiment
+
+A controlled interruption was tested after a reservation had been committed to PostgreSQL but before the reservation request status was updated and the Redis message was acknowledged.
+
+The test demonstrated the following:
+
+1. A reservation request was submitted through the API.
+2. The Redis message was delivered to `processor_1`.
+3. The processor's reservation creation operation committed reservation ID `15022` in PostgreSQL.
+4. The request status update and Redis acknowledgment were intentionally skipped.
+5. The request remained pending, while the reservation itself was confirmed.
+6. Redis reported one pending message.
+7. The worker was restarted using the same consumer identity.
+8. The pending message was processed again.
+9. The request was updated to confirmed and linked to reservation ID `15022`.
+10. The final database verification showed exactly one reservation, and Redis reported zero pending messages.
+
+This experiment demonstrated recovery from an interruption between the reservation database commit and message acknowledgment. It also demonstrated why idempotent reservation processing is important: replaying the message did not create a second reservation.
+
+See `docs/milestone3_incident_recovery_report.md` for the recorded test identifiers and evidence.
+
+### 8.5 Recovery Limitations
+
+The incident experiment verified recovery using the same consumer identity, `processor_1`.
+
+The current worker checks pending messages assigned to its own consumer. It does not implement `XAUTOCLAIM` or `XCLAIM` to take ownership of pending messages assigned to a different failed consumer.
+
+Therefore, recovery of messages abandoned by a different consumer has not been demonstrated and requires additional implementation and testing.
+
+The Redis replication experiment also did not configure automatic failover. These limitations should be considered when extending the application beyond its current demonstration environment.
+
+### 8.6 Reliability Design Conclusions
+
+The experiments demonstrate several important distributed-system principles:
+
+- PostgreSQL transactions and constraints protect authoritative reservation data.
+- Redis Streams provide asynchronous communication between the API and reservation processor.
+- Idempotency helps prevent duplicate reservations when messages are replayed.
+- Pending-message tracking makes interrupted processing observable.
+- Redis replication provides an additional data copy but may temporarily be stale.
+- Replication alone does not provide automatic failover or independent backup protection.
+- Recovery behavior must be tested at the boundaries between database commits, message processing, and acknowledgments.
+
+### 8.7 Milestone 3 Evidence
+
+The following reports document the reliability and recovery work:
+
+- `docs/milestone3_replication_report.md`
+- `docs/milestone3_incident_recovery_report.md`
+

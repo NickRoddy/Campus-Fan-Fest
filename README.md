@@ -259,3 +259,54 @@ Additional Milestone 2 reports and SQL scripts are available in the `docs/` dire
 - `milestone2_queries.sql`
 - `milestone2_index_report.md`
 - `milestone2_query_report.md`
+
+## Fresh Installation and Demonstration Data
+
+For a fresh installation, copy `.env.example` to `.env` and replace the PostgreSQL password placeholder.
+
+Start the services:
+
+```powershell
+docker compose up -d
+```
+
+Install dependencies and initialize the database:
+
+```powershell
+pip install -r requirements.txt
+python -m app.database.init_db
+```
+
+Load the fictional demonstration events and 20 attendees:
+
+```powershell
+Get-Content app\database\seed.sql -Raw | docker exec -i campus_postgres psql -U campus_admin -d campus_fanfest
+```
+
+Database IDs are assigned automatically. Query the database for current attendee and event IDs.
+
+## Milestone 3 Documentation
+
+Milestone 3 tested Redis replication and reservation processor incident recovery.
+
+See:
+- `docs/milestone3_replication_report.md`
+- `docs/milestone3_incident_recovery_report.md`
+- `docs/milestone3_setup_and_recovery.md`
+
+The replication experiment did not demonstrate automatic failover. The incident recovery experiment verified replay for a message assigned to the same consumer; automatic reassignment from another failed consumer is not implemented.
+
+## Destructive Reset
+
+**WARNING: This deletes the PostgreSQL and Redis named volumes and all stored data.**
+
+Stop the API and processor, then run:
+
+```powershell
+docker compose down -v
+docker compose up -d
+python -m app.database.init_db
+Get-Content app\database\seed.sql -Raw | docker exec -i campus_postgres psql -U campus_admin -d campus_fanfest
+```
+
+Wait for the containers to become healthy before initializing the database.

@@ -26,3 +26,5 @@ Redis reported a pending message count of **0**, confirming that all delivered m
 The recovery test was successful. Reservation requests remained stored in Redis during processor downtime and were processed after the worker became available again. Both reservations were confirmed, and no unacknowledged messages remained.
 
 **Note:** Redis `XREADGROUP` was used manually to deliver the queued messages before the Python worker processed them.
+![alt text](image.png)
+![alt text](image-2.png)
