@@ -160,3 +160,103 @@ def update_reservation_request(request_id, status):
     with get_connection() as connection:
         with connection.cursor() as cursor:
             cursor.execute(query, (status, request_id))
+
+def cancel_reservation(reservation_id, request_id):
+    with get_connection() as connection:
+        with connection.cursor() as cursor:
+
+            # Find the event associated with this reservation.
+            cursor.execute(
+                """
+                SELECT event_id
+                FROM reservations
+                WHERE reservation_id = %s;
+                """,
+                (reservation_id,)
+            )
+
+            reservation = cursor.fetchone()
+
+            if reservation is None:
+                cursor.execute(
+                    """
+                    INSERT INTO cancellation_requests (
+                        request_id,
+                        requested_reservation_id,
+                        reservation_id,
+                        status
+                    )
+                    VALUES (%s, %s, NULL, 'not_found');
+                    """,
+                    (request_id, reservation_id)
+                )
+                return {
+                    "status": "not_found",
+                    "reservation_id": reservation_id
+                }
+
+            event_id = reservation[0]
+
+            # Use the same event lock as reservation creation.
+            # This prevents cancellation and new reservations from
+            # changing availability inconsistently.
+            cursor.execute(
+                """
+                SELECT event_id
+                FROM events
+                WHERE event_id = %s
+                FOR UPDATE;
+                """,
+                (event_id,)
+            )
+
+            # Lock and inspect the reservation.
+            cursor.execute(
+                """
+                SELECT status
+                FROM reservations
+                WHERE reservation_id = %s
+                FOR UPDATE;
+                """,
+                (reservation_id,)
+            )
+
+            current_status = cursor.fetchone()[0]
+
+            if current_status == "cancelled":
+                result = "already_cancelled"
+
+            elif current_status != "confirmed":
+                result = "not_confirmed"
+
+            else:
+                cursor.execute(
+                    """
+                    UPDATE reservations
+                    SET status = 'cancelled'
+                    WHERE reservation_id = %s
+                      AND status = 'confirmed';
+                    """,
+                    (reservation_id,)
+                )
+
+                result = "cancelled"
+
+            # Record the outcome in the same transaction.
+            cursor.execute(
+                """
+                INSERT INTO cancellation_requests (
+                    request_id,
+                    requested_reservation_id,
+                    reservation_id,
+                    status
+                )
+                VALUES (%s, %s, %s, %s);
+                """,
+                (request_id, reservation_id, reservation_id, result)
+            )
+
+            return {
+                "status": result,
+                "reservation_id": reservation_id
+            }

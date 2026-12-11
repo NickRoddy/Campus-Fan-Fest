@@ -3,11 +3,14 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel, Field
-from uuid import UUID
+from uuid import UUID, uuid4
 from redis.exceptions import RedisError
 
 from app.database.queries import get_event_availability
-from app.database.reservations import get_reservation_by_key
+from app.database.reservations import (
+    get_reservation_by_key,
+    cancel_reservation
+)
 from app.messaging.reservation_queue import queue_reservation
 
 
@@ -93,3 +96,44 @@ def check_reservation_status(idempotency_key: UUID):
         )
 
     return reservation
+
+from uuid import uuid4
+
+
+@app.post("/reservations/{reservation_id}/cancel")
+def submit_cancellation(reservation_id: int):
+    if reservation_id <= 0:
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid reservation ID."
+        )
+
+    result = cancel_reservation(
+        reservation_id=reservation_id,
+        request_id=uuid4()
+    )
+
+    if result["status"] == "not_found":
+        raise HTTPException(
+            status_code=404,
+            detail="Reservation not found. No seats were changed."
+        )
+
+    if result["status"] == "not_confirmed":
+        raise HTTPException(
+            status_code=409,
+            detail="This reservation is not confirmed and cannot be cancelled."
+        )
+
+    if result["status"] == "already_cancelled":
+        return {
+            "reservation_id": reservation_id,
+            "status": "already_cancelled",
+            "message": "This reservation was already cancelled. No additional seat was returned."
+        }
+
+    return {
+        "reservation_id": reservation_id,
+        "status": "cancelled",
+        "message": "Cancellation completed successfully. The seat is available again."
+    }

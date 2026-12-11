@@ -20,12 +20,10 @@ CREATE TABLE IF NOT EXISTS reservations (
     event_id INTEGER NOT NULL REFERENCES events(event_id),
     idempotency_key UUID NOT NULL UNIQUE,
     status VARCHAR(20) NOT NULL DEFAULT 'pending'
-        CHECK (status IN ('pending', 'confirmed', 'rejected', 'unavailable')),
+        CHECK (status IN ('pending', 'confirmed', 'rejected', 'unavailable', 'cancelled')),
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-
     UNIQUE (attendee_id, event_id)
 );
-
 
 CREATE TABLE IF NOT EXISTS reservation_requests (
     request_id UUID PRIMARY KEY,

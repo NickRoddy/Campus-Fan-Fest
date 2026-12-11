@@ -310,3 +310,23 @@ Get-Content app\database\seed.sql -Raw | docker exec -i campus_postgres psql -U 
 ```
 
 Wait for the containers to become healthy before initializing the database.
+## Milestone 4 — Cancellation and Seat Recovery
+
+Campus Fan Fest supports cancellation of confirmed reservations through the web client.
+
+### Cancellation Features
+
+- Attendees can submit cancellation requests using a reservation ID.
+- The API provides `POST /reservations/{reservation_id}/cancel`.
+- Confirmed reservations are changed to `cancelled`.
+- Available capacity is recalculated from confirmed reservations, so cancelling a reservation releases its seat.
+- Repeated cancellation attempts do not release additional seats.
+- Unknown reservations return HTTP 404.
+- Reservations that are not confirmed return HTTP 409.
+- Cancellation attempts and their outcomes are recorded in `cancellation_requests`.
+
+### Reliability Testing
+
+Tests T10–T14 exercised successful cancellation, repeated cancellation, unknown reservations, rejected reservations, and database outage recovery.
+
+Detailed results and database evidence are available in `docs/cancellation_test_report.md`.

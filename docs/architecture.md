@@ -505,3 +505,57 @@ The following reports document the reliability and recovery work:
 - `docs/milestone3_replication_report.md`
 - `docs/milestone3_incident_recovery_report.md`
 
+
+## 9. Reservation Cancellation and Seat Recovery
+
+### 9.1 Cancellation API
+
+The FastAPI application provides the endpoint:
+
+`POST /reservations/{reservation_id}/cancel`
+
+The endpoint accepts a reservation ID and invokes the database cancellation operation.
+
+### 9.2 Transaction and Concurrency Control
+
+The cancellation operation:
+
+1. Identifies the event associated with the reservation.
+2. Locks the event row using PostgreSQL `SELECT ... FOR UPDATE`.
+3. Locks the reservation row.
+4. Checks the current reservation status.
+5. Changes a confirmed reservation to `cancelled`.
+6. Records the cancellation outcome in `cancellation_requests`.
+
+The event lock coordinates cancellation with reservation creation, which also locks the event before checking capacity. This helps prevent concurrent reservation and cancellation operations from producing inconsistent capacity results.
+
+### 9.3 Seat Recovery
+
+The application calculates available capacity using the event capacity minus the number of confirmed reservations.
+
+A cancelled reservation is no longer counted as confirmed. Therefore, its seat becomes available without maintaining a separate seat counter.
+
+### 9.4 Cancellation History
+
+The `cancellation_requests` table records cancellation attempts, including the requested reservation ID, associated reservation when available, outcome status, and timestamp.
+
+Supported outcomes demonstrated during testing include:
+
+- `cancelled`
+- `already_cancelled`
+- `not_found`
+- `not_confirmed`
+
+An attempt made while PostgreSQL was unavailable could not be recorded because the database was inaccessible.
+
+### 9.5 Failure Recovery
+
+A controlled database outage was tested during cancellation of reservation 15021. After PostgreSQL was restarted, the reservation remained `confirmed`. This verified that the failed operation did not partially change the reservation.
+
+### 9.6 Cancellation Test Evidence
+
+The cancellation test report is located at:
+
+`docs/cancellation_test_report.md`
+
+Tests T10–T14 cover successful cancellation, duplicate cancellation, unknown reservations, non-confirmed reservations, and database outage recovery.
