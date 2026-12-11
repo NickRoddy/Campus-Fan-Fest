@@ -1,13 +1,13 @@
-23:29:53 [notifier_1] consumer group created
-23:29:53 [notifier_1] startup recovery: republished 0 task(s) that were recorded in PostgreSQL but never published to Redis
-23:29:53 [notifier_1] notification worker ready
-23:29:56 [notifier_1] DELIVERED change=c02a48fe-bdf9-411f-8dfc-faec46bb13e4 v1 attendee=1 (stream id 1796963396854-0)
-23:29:56 [notifier_1] DELIVERED change=c02a48fe-bdf9-411f-8dfc-faec46bb13e4 v1 attendee=2 (stream id 1796963396857-0)
-23:29:57 [notifier_1] DELIVERED change=c02a48fe-bdf9-411f-8dfc-faec46bb13e4 v1 attendee=3 (stream id 1796963396858-0)
-23:29:57 [notifier_1] DELIVERED change=c02a48fe-bdf9-411f-8dfc-faec46bb13e4 v1 attendee=4 (stream id 1796963396860-0)
-23:29:57 [notifier_1] DELIVERED change=c02a48fe-bdf9-411f-8dfc-faec46bb13e4 v1 attendee=5 (stream id 1796963396862-0)
-23:29:57 [notifier_1] DELIVERED change=c02a48fe-bdf9-411f-8dfc-faec46bb13e4 v1 attendee=6 (stream id 1796963396863-0)
-23:29:57 [notifier_1] DELIVERED change=c02a48fe-bdf9-411f-8dfc-faec46bb13e4 v1 attendee=7 (stream id 1796963396866-0)
-23:29:57 [notifier_1] DELIVERED change=c02a48fe-bdf9-411f-8dfc-faec46bb13e4 v1 attendee=8 (stream id 1796963396870-0)
-23:29:57 [notifier_1] DELIVERED change=c02a48fe-bdf9-411f-8dfc-faec46bb13e4 v1 attendee=9 (stream id 1796963396872-0)
-23:29:57 [notifier_1] DELIVERED change=c02a48fe-bdf9-411f-8dfc-faec46bb13e4 v1 attendee=10 (stream id 1796963396873-0)
+23:36:51 [notifier_1] consumer group created
+23:36:51 [notifier_1] startup recovery: republished 0 task(s) that were recorded in PostgreSQL but never published to Redis
+23:36:51 [notifier_1] notification worker ready
+23:36:54 [notifier_1] DELIVERED change=966707b8-e127-41fc-a723-993aa37446e5 v1 attendee=1 (stream id 1796963814893-0)
+23:36:54 [notifier_1] DELIVERED change=966707b8-e127-41fc-a723-993aa37446e5 v1 attendee=2 (stream id 1796963814897-0)
+23:36:55 [notifier_1] DELIVERED change=966707b8-e127-41fc-a723-993aa37446e5 v1 attendee=3 (stream id 1796963814899-0)
+23:36:55 [notifier_1] DELIVERED change=966707b8-e127-41fc-a723-993aa37446e5 v1 attendee=4 (stream id 1796963814901-0)
+23:36:55 [notifier_1] DELIVERED change=966707b8-e127-41fc-a723-993aa37446e5 v1 attendee=5 (stream id 1796963814903-0)
+23:36:55 [notifier_1] DELIVERED change=966707b8-e127-41fc-a723-993aa37446e5 v1 attendee=6 (stream id 1796963814905-0)
+23:36:55 [notifier_1] DELIVERED change=966707b8-e127-41fc-a723-993aa37446e5 v1 attendee=7 (stream id 1796963814907-0)
+23:36:55 [notifier_1] DELIVERED change=966707b8-e127-41fc-a723-993aa37446e5 v1 attendee=8 (stream id 1796963814908-0)
+23:36:55 [notifier_1] DELIVERED change=966707b8-e127-41fc-a723-993aa37446e5 v1 attendee=9 (stream id 1796963814909-0)
+23:36:55 [notifier_1] DELIVERED change=966707b8-e127-41fc-a723-993aa37446e5 v1 attendee=10 (stream id 1796963814911-0)

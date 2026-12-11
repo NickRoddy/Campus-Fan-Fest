@@ -1,4 +1,4 @@
-change c02a48fe-bdf9-411f-8dfc-faec46bb13e4  event 2 (Miami Heat Fan Watch Party)  v1  [LATEST]
+change 966707b8-e127-41fc-a723-993aa37446e5  event 2 (Miami Heat Fan Watch Party)  v1  [LATEST]
   South Campus - Original Room  ->  South Campus - Room 204
   recipients=10  pending=0  delivered=10  failed=0
   not yet published to Redis=0  successful delivery records=10  duplicate tasks suppressed=0

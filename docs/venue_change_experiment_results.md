@@ -1,6 +1,6 @@
 # Venue-change notification experiment results (N01-N06)
 
-Run at 2026-12-10 23:29:51 against event **Miami Heat Fan Watch Party**. All attendees are fictional (ids 1-20). Starting reservations are inserted directly into PostgreSQL (attendees 1-10 `confirmed`; 11 `cancelled`, 12 `rejected`, 13 `pending`, 14 `unavailable`) so each experiment starts from a known state. Venue changes go through the real HTTP API and notifications through the real worker and Redis.
+Run at 2026-12-10 23:36:49 against event **Miami Heat Fan Watch Party**. All attendees are fictional (ids 1-20). Starting reservations are inserted directly into PostgreSQL (attendees 1-10 `confirmed`; 11 `cancelled`, 12 `rejected`, 13 `pending`, 14 `unavailable`) so each experiment starts from a known state. Venue changes go through the real HTTP API and notifications through the real worker and Redis.
 
 ## N01. Change the venue while the notification process is running
 
@@ -14,7 +14,7 @@ Run at 2026-12-10 23:29:51 against event **Miami Heat Fan Watch Party**. All att
 
 **Starting state:** event 2 venue = `South Campus - Original Room` (version 0), capacity 30, confirmed reservations = 10, venue changes recorded = 0, successful delivery records = 0
 
-**Request/change identifier:** change_id `c02a48fe-bdf9-411f-8dfc-faec46bb13e4`, version 1, API status 202, API response time 2393 ms, recipient_count 10, queued 10
+**Request/change identifier:** change_id `966707b8-e127-41fc-a723-993aa37446e5`, version 1, API status 202, API response time 2385 ms, recipient_count 10, queued 10
 
 **Ending state:** event 2 venue = `South Campus - Room 204` (version 1), capacity 30, confirmed reservations = 10, venue changes recorded = 1, successful delivery records = 10
 
@@ -34,21 +34,21 @@ Run at 2026-12-10 23:29:51 against event **Miami Heat Fan Watch Party**. All att
 
 | delivery_id | attendee | venue version | change (first 8) | delivered at |
 |---:|---:|---:|---|---|
-| 210 | 1 | 1 | c02a48fe | 04:29:56 |
-| 211 | 2 | 1 | c02a48fe | 04:29:56 |
-| 212 | 3 | 1 | c02a48fe | 04:29:57 |
-| 213 | 4 | 1 | c02a48fe | 04:29:57 |
-| 214 | 5 | 1 | c02a48fe | 04:29:57 |
-| 215 | 6 | 1 | c02a48fe | 04:29:57 |
-| 216 | 7 | 1 | c02a48fe | 04:29:57 |
-| 217 | 8 | 1 | c02a48fe | 04:29:57 |
-| 218 | 9 | 1 | c02a48fe | 04:29:57 |
-| 219 | 10 | 1 | c02a48fe | 04:29:57 |
+| 293 | 1 | 1 | 966707b8 | 04:36:54 |
+| 294 | 2 | 1 | 966707b8 | 04:36:54 |
+| 295 | 3 | 1 | 966707b8 | 04:36:55 |
+| 296 | 4 | 1 | 966707b8 | 04:36:55 |
+| 297 | 5 | 1 | 966707b8 | 04:36:55 |
+| 298 | 6 | 1 | 966707b8 | 04:36:55 |
+| 299 | 7 | 1 | 966707b8 | 04:36:55 |
+| 300 | 8 | 1 | 966707b8 | 04:36:55 |
+| 301 | 9 | 1 | 966707b8 | 04:36:55 |
+| 302 | 10 | 1 | 966707b8 | 04:36:55 |
 
 - PASS: current venue shown by GET /events = `South Campus - Room 204` (v1)
 - PASS: 10 delivery records for 10 distinct recipients (expected 10 / 10)
 - PASS: attendees 11-14 (not confirmed) have 0 delivery records and are not recipients
-- PASS: API returned 202 in 2393 ms without waiting for delivery
+- PASS: API returned 202 in 2385 ms without waiting for delivery
 
 ## N02. Stop the notification process, accept a venue change, restart
 
@@ -62,14 +62,14 @@ Run at 2026-12-10 23:29:51 against event **Miami Heat Fan Watch Party**. All att
 
 **Starting state:** event 2 venue = `South Campus - Original Room` (version 0), capacity 30, confirmed reservations = 10, venue changes recorded = 0, successful delivery records = 0
 
-**Change identifier:** `70a6e271-106a-48a2-8664-26cc701652a0` (v1), API status 202, queued 10
+**Change identifier:** `da9ce32f-3323-47cd-b5f1-1d4b4371ca08` (v1), API status 202, queued 10
 
 **State while worker is stopped:** event 2 venue = `South Campus - Room 204` (version 1), capacity 30, confirmed reservations = 10, venue changes recorded = 1, successful delivery records = 0
 
 
 Status command output while the worker was stopped (`docs/evidence/venue_change/N02_status_before_restart.txt`):
 ```
-change 70a6e271-106a-48a2-8664-26cc701652a0  event 2 (Miami Heat Fan Watch Party)  v1  [LATEST]
+change da9ce32f-3323-47cd-b5f1-1d4b4371ca08  event 2 (Miami Heat Fan Watch Party)  v1  [LATEST]
   South Campus - Original Room  ->  South Campus - Room 204
   recipients=10  pending=10  delivered=0  failed=0
   not yet published to Redis=0  successful delivery records=0  duplicate tasks suppressed=0
@@ -90,7 +90,7 @@ redis stream 'venue_notifications': length=10 (no consumer group yet)
 
 Status command output after the worker restarted:
 ```
-change 70a6e271-106a-48a2-8664-26cc701652a0  event 2 (Miami Heat Fan Watch Party)  v1  [LATEST]
+change da9ce32f-3323-47cd-b5f1-1d4b4371ca08  event 2 (Miami Heat Fan Watch Party)  v1  [LATEST]
   South Campus - Original Room  ->  South Campus - Room 204
   recipients=10  pending=0  delivered=10  failed=0
   not yet published to Redis=0  successful delivery records=10  duplicate tasks suppressed=0
@@ -122,16 +122,16 @@ redis stream 'venue_notifications': length=10 unacknowledged=0 lag=0
 
 | delivery_id | attendee | venue version | change (first 8) | delivered at |
 |---:|---:|---:|---|---|
-| 220 | 1 | 1 | 70a6e271 | 04:30:10 |
-| 221 | 2 | 1 | 70a6e271 | 04:30:10 |
-| 222 | 3 | 1 | 70a6e271 | 04:30:10 |
-| 223 | 4 | 1 | 70a6e271 | 04:30:10 |
-| 224 | 5 | 1 | 70a6e271 | 04:30:10 |
-| 225 | 6 | 1 | 70a6e271 | 04:30:10 |
-| 226 | 7 | 1 | 70a6e271 | 04:30:10 |
-| 227 | 8 | 1 | 70a6e271 | 04:30:10 |
-| 228 | 9 | 1 | 70a6e271 | 04:30:10 |
-| 229 | 10 | 1 | 70a6e271 | 04:30:11 |
+| 303 | 1 | 1 | da9ce32f | 04:37:08 |
+| 304 | 2 | 1 | da9ce32f | 04:37:08 |
+| 305 | 3 | 1 | da9ce32f | 04:37:08 |
+| 306 | 4 | 1 | da9ce32f | 04:37:08 |
+| 307 | 5 | 1 | da9ce32f | 04:37:08 |
+| 308 | 6 | 1 | da9ce32f | 04:37:08 |
+| 309 | 7 | 1 | da9ce32f | 04:37:08 |
+| 310 | 8 | 1 | da9ce32f | 04:37:08 |
+| 311 | 9 | 1 | da9ce32f | 04:37:08 |
+| 312 | 10 | 1 | da9ce32f | 04:37:08 |
 
 - PASS: after restart: 10 delivery records for 10 distinct recipients (expected 10 / 10)
 
@@ -146,7 +146,7 @@ redis stream 'venue_notifications': length=10 unacknowledged=0 lag=0
 
 **Starting state:** event 2 venue = `South Campus - Original Room` (version 0), capacity 30, confirmed reservations = 10, venue changes recorded = 0, successful delivery records = 0
 
-**Change identifier:** `e96c9e38-ce69-4e87-b31a-61fc566fd776` (v1). First pass complete: 10 delivery records.
+**Change identifier:** `cd9ffd6c-450d-4faa-a089-b3d15e01ec38` (v1). First pass complete: 10 delivery records.
 Injected 12 duplicate tasks (attendees 1-10 once, attendee 3 two extra times).
 
 | attendee | task status | in Redis | attempts | duplicate tasks suppressed |
@@ -164,16 +164,16 @@ Injected 12 duplicate tasks (attendees 1-10 once, attendee 3 two extra times).
 
 | delivery_id | attendee | venue version | change (first 8) | delivered at |
 |---:|---:|---:|---|---|
-| 230 | 1 | 1 | e96c9e38 | 04:30:18 |
-| 231 | 2 | 1 | e96c9e38 | 04:30:19 |
-| 232 | 3 | 1 | e96c9e38 | 04:30:19 |
-| 233 | 4 | 1 | e96c9e38 | 04:30:19 |
-| 234 | 5 | 1 | e96c9e38 | 04:30:19 |
-| 235 | 6 | 1 | e96c9e38 | 04:30:19 |
-| 236 | 7 | 1 | e96c9e38 | 04:30:19 |
-| 237 | 8 | 1 | e96c9e38 | 04:30:19 |
-| 238 | 9 | 1 | e96c9e38 | 04:30:19 |
-| 239 | 10 | 1 | e96c9e38 | 04:30:19 |
+| 313 | 1 | 1 | cd9ffd6c | 04:37:16 |
+| 314 | 2 | 1 | cd9ffd6c | 04:37:16 |
+| 315 | 3 | 1 | cd9ffd6c | 04:37:16 |
+| 316 | 4 | 1 | cd9ffd6c | 04:37:16 |
+| 317 | 5 | 1 | cd9ffd6c | 04:37:16 |
+| 318 | 6 | 1 | cd9ffd6c | 04:37:16 |
+| 319 | 7 | 1 | cd9ffd6c | 04:37:16 |
+| 320 | 8 | 1 | cd9ffd6c | 04:37:16 |
+| 321 | 9 | 1 | cd9ffd6c | 04:37:17 |
+| 322 | 10 | 1 | cd9ffd6c | 04:37:17 |
 
 - PASS: 10 delivery records for 10 attendees after 12 duplicate tasks (expected 10 / 10)
 - PASS: attendee 3 (received 3 copies of the task) has 1 delivery record
@@ -191,8 +191,8 @@ Injected 12 duplicate tasks (attendees 1-10 once, attendee 3 two extra times).
 
 **Starting state:** event 2 venue = `South Campus - Original Room` (version 0), capacity 30, confirmed reservations = 10, venue changes recorded = 0, successful delivery records = 0
 
-**Change 1:** `7b285e9b-5e84-44bc-a379-62a4842122fc` v1 (South Campus - Original Room -> South Campus - Room 204)
-**Change 2:** `d893be0f-48cb-4aae-b3af-ef8a5331bcbb` v2 (South Campus - Room 204 -> South Campus - Room 310)
+**Change 1:** `6b6ccd4d-c1db-460a-a673-448689ab38ae` v1 (South Campus - Original Room -> South Campus - Room 204)
+**Change 2:** `09fe517c-9871-4312-8af4-50a710a1911e` v2 (South Campus - Room 204 -> South Campus - Room 310)
 
 **Ending state:** event 2 venue = `South Campus - Room 310` (version 2), capacity 30, confirmed reservations = 10, venue changes recorded = 2, successful delivery records = 20
 
@@ -216,44 +216,44 @@ All deliveries (both changes):
 
 | delivery_id | attendee | venue version | change (first 8) | delivered at |
 |---:|---:|---:|---|---|
-| 252 | 1 | 1 | 7b285e9b | 04:30:28 |
-| 253 | 2 | 1 | 7b285e9b | 04:30:28 |
-| 254 | 3 | 1 | 7b285e9b | 04:30:28 |
-| 255 | 4 | 1 | 7b285e9b | 04:30:28 |
-| 256 | 5 | 1 | 7b285e9b | 04:30:28 |
-| 257 | 6 | 1 | 7b285e9b | 04:30:29 |
-| 258 | 7 | 1 | 7b285e9b | 04:30:29 |
-| 259 | 8 | 1 | 7b285e9b | 04:30:29 |
-| 260 | 9 | 1 | 7b285e9b | 04:30:29 |
-| 261 | 10 | 1 | 7b285e9b | 04:30:29 |
-| 262 | 1 | 2 | d893be0f | 04:30:31 |
-| 263 | 2 | 2 | d893be0f | 04:30:31 |
-| 264 | 3 | 2 | d893be0f | 04:30:31 |
-| 265 | 4 | 2 | d893be0f | 04:30:31 |
-| 266 | 5 | 2 | d893be0f | 04:30:31 |
-| 267 | 6 | 2 | d893be0f | 04:30:31 |
-| 268 | 7 | 2 | d893be0f | 04:30:32 |
-| 269 | 8 | 2 | d893be0f | 04:30:32 |
-| 270 | 9 | 2 | d893be0f | 04:30:32 |
-| 271 | 15 | 2 | d893be0f | 04:30:32 |
+| 335 | 1 | 1 | 6b6ccd4d | 04:37:25 |
+| 336 | 2 | 1 | 6b6ccd4d | 04:37:25 |
+| 337 | 3 | 1 | 6b6ccd4d | 04:37:25 |
+| 338 | 4 | 1 | 6b6ccd4d | 04:37:26 |
+| 339 | 5 | 1 | 6b6ccd4d | 04:37:26 |
+| 340 | 6 | 1 | 6b6ccd4d | 04:37:26 |
+| 341 | 7 | 1 | 6b6ccd4d | 04:37:26 |
+| 342 | 8 | 1 | 6b6ccd4d | 04:37:26 |
+| 343 | 9 | 1 | 6b6ccd4d | 04:37:26 |
+| 344 | 10 | 1 | 6b6ccd4d | 04:37:26 |
+| 345 | 1 | 2 | 09fe517c | 04:37:28 |
+| 346 | 2 | 2 | 09fe517c | 04:37:28 |
+| 347 | 3 | 2 | 09fe517c | 04:37:28 |
+| 348 | 4 | 2 | 09fe517c | 04:37:28 |
+| 349 | 5 | 2 | 09fe517c | 04:37:28 |
+| 350 | 6 | 2 | 09fe517c | 04:37:28 |
+| 351 | 7 | 2 | 09fe517c | 04:37:29 |
+| 352 | 8 | 2 | 09fe517c | 04:37:29 |
+| 353 | 9 | 2 | 09fe517c | 04:37:29 |
+| 354 | 15 | 2 | 09fe517c | 04:37:29 |
 
 `GET /attendees/3/notifications`:
 ```
 [
   {
-    "change_id": "7b285e9b-5e84-44bc-a379-62a4842122fc",
+    "change_id": "6b6ccd4d-c1db-460a-a673-448689ab38ae",
     "event_id": 2,
     "venue_version": 1,
-    "message": "[SIMULATED] 'Miami Heat Fan Watch Party' moved to South Campus - Room 204 (venue change v1, change 7b285e9b-5e84-44bc-a379-62a4842122fc)",
-    "delivered_at": "2026-12-11 04:30:28",
+    "message": "[SIMULATED] 'Miami Heat Fan Watch Party' moved to South Campus - Room 204 (venue change v1, change 6b6ccd4d-c1db-460a-a673-448689ab38ae)",
+    "delivered_at": "2026-12-11 04:37:25",
     "is_latest": false
   },
   {
-    "change_id": "d893be0f-48cb-4aae-b3af-ef8a5331bcbb",
+    "change_id": "09fe517c-9871-4312-8af4-50a710a1911e",
     "event_id": 2,
     "venue_version": 2,
-    "message": "[SIMULATED] 'Miami Heat Fan Watch Party' moved to South Campus - Room 310 (venue change v2, change d893be0f-48cb-4aae-b3af-ef8a5331bcbb)",
-    "delivered_at": "2026-12-11 04:30:31",
+    "message": "[SIMULATED] 'Miami Heat Fan Watch Party' moved to South Campus - Room 310 (venue change v2, change 09fe517c-9871-4312-8af4-50a710a1911e)",
+    "delivered_at": "2026-12-11 04:37:28",
     "is_latest": true
   }
 ]
@@ -276,11 +276,11 @@ All deliveries (both changes):
 
 **Starting state:** event 2 venue = `South Campus - Original Room` (version 0), capacity 30, confirmed reservations = 10, venue changes recorded = 0, successful delivery records = 0
 
-**Change identifier:** `8dcc1197-430e-427f-8efa-6c7772579c29` (v1). Worker exit code after the simulated crash: 1
+**Change identifier:** `aa6f3b3f-0456-4828-8873-1fc02d00bdca` (v1). Worker exit code after the simulated crash: 1
 
 Status after the crash (`docs/evidence/venue_change/N05_status_after_crash.txt`):
 ```
-change 8dcc1197-430e-427f-8efa-6c7772579c29  event 2 (Miami Heat Fan Watch Party)  v1  [LATEST]
+change aa6f3b3f-0456-4828-8873-1fc02d00bdca  event 2 (Miami Heat Fan Watch Party)  v1  [LATEST]
   South Campus - Original Room  ->  South Campus - Room 204
   recipients=10  pending=9  delivered=1  failed=0
   not yet published to Redis=0  successful delivery records=1  duplicate tasks suppressed=0
@@ -302,7 +302,7 @@ The attendee delivered before the crash was attendee 1.
 
 Status after restart:
 ```
-change 8dcc1197-430e-427f-8efa-6c7772579c29  event 2 (Miami Heat Fan Watch Party)  v1  [LATEST]
+change aa6f3b3f-0456-4828-8873-1fc02d00bdca  event 2 (Miami Heat Fan Watch Party)  v1  [LATEST]
   South Campus - Original Room  ->  South Campus - Room 204
   recipients=10  pending=0  delivered=10  failed=0
   not yet published to Redis=0  successful delivery records=10  duplicate tasks suppressed=1
@@ -334,16 +334,16 @@ redis stream 'venue_notifications': length=10 unacknowledged=0 lag=0
 
 | delivery_id | attendee | venue version | change (first 8) | delivered at |
 |---:|---:|---:|---|---|
-| 272 | 1 | 1 | 8dcc1197 | 04:30:48 |
-| 274 | 2 | 1 | 8dcc1197 | 04:30:53 |
-| 275 | 3 | 1 | 8dcc1197 | 04:30:53 |
-| 276 | 4 | 1 | 8dcc1197 | 04:30:53 |
-| 277 | 5 | 1 | 8dcc1197 | 04:30:53 |
-| 278 | 6 | 1 | 8dcc1197 | 04:30:53 |
-| 279 | 7 | 1 | 8dcc1197 | 04:30:53 |
-| 280 | 8 | 1 | 8dcc1197 | 04:30:53 |
-| 281 | 9 | 1 | 8dcc1197 | 04:30:53 |
-| 282 | 10 | 1 | 8dcc1197 | 04:30:53 |
+| 355 | 1 | 1 | aa6f3b3f | 04:37:45 |
+| 357 | 2 | 1 | aa6f3b3f | 04:37:49 |
+| 358 | 3 | 1 | aa6f3b3f | 04:37:49 |
+| 359 | 4 | 1 | aa6f3b3f | 04:37:49 |
+| 360 | 5 | 1 | aa6f3b3f | 04:37:50 |
+| 361 | 6 | 1 | aa6f3b3f | 04:37:50 |
+| 362 | 7 | 1 | aa6f3b3f | 04:37:50 |
+| 363 | 8 | 1 | aa6f3b3f | 04:37:50 |
+| 364 | 9 | 1 | aa6f3b3f | 04:37:50 |
+| 365 | 10 | 1 | aa6f3b3f | 04:37:50 |
 
 - PASS: final: 10 delivery records for 10 attendees (expected 10 / 10)
 - PASS: attendee 1 (delivered before crash) was retried and suppressed 1 time(s), still 1 delivery row
@@ -360,11 +360,11 @@ redis stream 'venue_notifications': length=10 unacknowledged=0 lag=0
 
 **Starting state:** event 2 venue = `South Campus - Original Room` (version 0), capacity 30, confirmed reservations = 10, venue changes recorded = 0, successful delivery records = 0
 
-**Change identifier:** `77ff919c-547a-4821-aaf7-644cfe01b2ac`; API status 202; notification_work = `recorded_but_not_queued: Redis unavailable; the notification process will publish it during recovery`
+**Change identifier:** `864e3c69-8f25-4bbc-bca6-3cebb0c070a4`; API status 202; notification_work = `recorded_but_not_queued: Redis unavailable; the notification process will publish it during recovery`
 
 Status while Redis was down:
 ```
-change 77ff919c-547a-4821-aaf7-644cfe01b2ac  event 2 (Miami Heat Fan Watch Party)  v1  [LATEST]
+change 864e3c69-8f25-4bbc-bca6-3cebb0c070a4  event 2 (Miami Heat Fan Watch Party)  v1  [LATEST]
   South Campus - Original Room  ->  South Campus - Room 204
   recipients=10  pending=10  delivered=0  failed=0
   not yet published to Redis=10  successful delivery records=0  duplicate tasks suppressed=0
@@ -385,7 +385,7 @@ redis: unavailable or no stream (ConnectionError)
 
 Status after recovery:
 ```
-change 77ff919c-547a-4821-aaf7-644cfe01b2ac  event 2 (Miami Heat Fan Watch Party)  v1  [LATEST]
+change 864e3c69-8f25-4bbc-bca6-3cebb0c070a4  event 2 (Miami Heat Fan Watch Party)  v1  [LATEST]
   South Campus - Original Room  ->  South Campus - Room 204
   recipients=10  pending=0  delivered=10  failed=0
   not yet published to Redis=0  successful delivery records=10  duplicate tasks suppressed=0
@@ -404,16 +404,16 @@ redis stream 'venue_notifications': length=10 unacknowledged=0 lag=0
 ```
 | delivery_id | attendee | venue version | change (first 8) | delivered at |
 |---:|---:|---:|---|---|
-| 283 | 1 | 1 | 77ff919c | 04:31:59 |
-| 284 | 2 | 1 | 77ff919c | 04:31:59 |
-| 285 | 3 | 1 | 77ff919c | 04:31:59 |
-| 286 | 4 | 1 | 77ff919c | 04:31:59 |
-| 287 | 5 | 1 | 77ff919c | 04:31:59 |
-| 288 | 6 | 1 | 77ff919c | 04:31:59 |
-| 289 | 7 | 1 | 77ff919c | 04:31:59 |
-| 290 | 8 | 1 | 77ff919c | 04:31:59 |
-| 291 | 9 | 1 | 77ff919c | 04:31:59 |
-| 292 | 10 | 1 | 77ff919c | 04:31:59 |
+| 366 | 1 | 1 | 864e3c69 | 04:38:56 |
+| 367 | 2 | 1 | 864e3c69 | 04:38:56 |
+| 368 | 3 | 1 | 864e3c69 | 04:38:56 |
+| 369 | 4 | 1 | 864e3c69 | 04:38:56 |
+| 370 | 5 | 1 | 864e3c69 | 04:38:56 |
+| 371 | 6 | 1 | 864e3c69 | 04:38:56 |
+| 372 | 7 | 1 | 864e3c69 | 04:38:56 |
+| 373 | 8 | 1 | 864e3c69 | 04:38:56 |
+| 374 | 9 | 1 | 864e3c69 | 04:38:56 |
+| 375 | 10 | 1 | 864e3c69 | 04:38:56 |
 
 - PASS: recovery delivered 10 records for 10 attendees (expected 10 / 10)
 
